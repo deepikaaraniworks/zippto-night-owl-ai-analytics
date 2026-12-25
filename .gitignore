@@ -3,4 +3,3 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .streamlit/secrets.toml
-data/raw/zippto_night_owl_v1.1.zip
