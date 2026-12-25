@@ -1,0 +1,5 @@
+option,type,orders,variable_cm,store_cost,total_cm,cm_per_order
+Actual (half of users get free night delivery),Actual,29343.0,1429286.5704,2060800.0,-631513.4295999999,-21.521774515216574
+"End free delivery, all four cities",Simulated,27305.425318151374,1696280.4636015845,2060800.0,-364519.53639841545,-13.34971098787829
+"End free delivery, night only in Bengaluru and Mumbai",Simulated,17717.94270562783,1101526.5352072085,1030400.0,71126.53520720848,4.014378892003993
+Close night operations,Simulated,0.0,0.0,0.0,0.0,

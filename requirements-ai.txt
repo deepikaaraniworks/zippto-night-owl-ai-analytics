@@ -1,0 +1,4 @@
+# Optional, local only: MiniLM embeddings + FAISS. Large download (includes PyTorch).
+# Ollama is a separate program, not a Python package.
+sentence-transformers>=3.0
+faiss-cpu>=1.9

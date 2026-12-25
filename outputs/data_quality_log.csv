@@ -1,0 +1,10 @@
+issue,rows_affected,fix,verification
+Mixed time zones: UTC (ends with Z) and IST,102224,Added 5:30 to UTC values,"All UTC rows come from legacy_pos; without the fix 17,710 raw rows would be in the wrong night/day bucket"
+"Inconsistent city spellings, case and trailing spaces",102359,Mapped every spelling to 4 canonical cities,0 unmapped values; every order city matches its store city
+"Duplicate order rows (same order_id, app and legacy_pos copies)",3702,Kept one row per order_id,"After UTC and city fixes, both copies agree in every business column (0 conflicts)"
+"Test orders (is_test = True, customer C_TEST_QA, GMV 1)",917,Removed from all metrics,900 distinct test orders remained after de-duplication
+Refunds stored as separate negative rows,10005,Linked to the parent order; counted in the parent's day/night and week,"0 orphan refunds, 0 refunds above order GMV; refund rows are stamped 6 h after the order"
+Cancelled orders,8661,Excluded from delivered-order metrics,No cost rule is given for cancellations
+Missing delivered_minutes,18921,Left empty (not imputed),Missing only on cancelled and refund rows; delivered rows missing: 0
+Missing promo_code,280899,Kept; blank means no promo,Discount is 0 on every blank-promo row: True
+"Invalid values on sales rows (GMV <= 0, discount < 0 or > GMV)",0,None found; large baskets kept,"GMV range 53.51 to 4,088.40"
