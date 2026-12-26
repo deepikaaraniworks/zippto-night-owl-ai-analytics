@@ -64,11 +64,22 @@ def intents():
                 "ORDER BY night_cm",
          "say": lambda d: f"{len(d)} night stores lose money at night. The largest losses are "
                           f"{', '.join(d.store_id.head(8))}."},
+        {"examples": ["what share of orders since launch are night orders", "percentage of night orders"],
+         "sql": _file_sql("q03"),
+         "say": lambda d: f"{d.night_share_pct[0]}% of orders since launch are night orders "
+                          f"({d.night_orders[0]:,} of {d.all_orders[0]:,})."},
+        {"examples": ["how many duplicate order rows did you remove", "number of duplicates"],
+         "sql": _file_sql("q10"),
+         "say": lambda d: f"{d.duplicate_rows_removed[0]:,} duplicate order rows were removed."},
+        {"examples": ["how many raw rows have timestamps stamped in UTC", "UTC timestamp rows"],
+         "sql": _file_sql("q11"),
+         "say": lambda d: f"{d.utc_rows[0]:,} raw rows have UTC timestamps."},
         {"examples": ["how many delivered orders are there", "total orders after cleaning"],
          "sql": _file_sql("q01"), "say": lambda d: f"{d.delivered_orders[0]:,} delivered orders after cleaning."},
         {"examples": ["net GMV by city", "which city has the highest GMV", "rank cities by sales"],
          "sql": _file_sql("q02"),
-         "say": lambda d: f"{d.city[0]} ranks first with net GMV of Rs {d.net_gmv[0]:,.0f} since launch."},
+         "say": lambda d: "Net GMV since launch, ranked: " + "; ".join(
+             f"{r.rank}. {r.city} Rs {r.net_gmv:,.0f}" for r in d.itertuples(index=False)) + "."},
         {"examples": ["average order value at night and day", "what is the AOV"], "sql": _file_sql("q04"),
          "say": lambda d: f"AOV is Rs {d.aov_gmv[0]} at night and Rs {d.aov_gmv[1]} in the day."},
         {"examples": ["on time delivery percentage", "are night deliveries late"], "sql": _file_sql("q05"),
@@ -78,6 +89,10 @@ def intents():
         {"examples": ["refund rate night and day", "are refunds higher at night"], "sql": _file_sql("q09"),
          "say": lambda d: f"Refund rate is {d.refund_rate_pct[0]}% at night and {d.refund_rate_pct[1]}% in the day."},
     ]
+
+
+def _normalise(text):
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
 
 def doc_chunks():
@@ -162,6 +177,11 @@ class Assistant:
         return "\n".join(f"{t}({c})" for t, c in cols)
 
     def match(self, question):
+        # The 12 official questions always go to their own query, whatever the retrieval backend
+        for path in db.question_files():
+            if _normalise(question) == _normalise(db.question_text(path)):
+                sql = path.read_text(encoding="utf-8")
+                return next(i for i in self.intents if i["sql"] == sql), 1.0
         i, score = self.matcher.search(question, 1)[0]
         return (self.intents[self.examples[i][0]] if score >= MATCH_THRESHOLD[self.matcher.backend] else None), score
 

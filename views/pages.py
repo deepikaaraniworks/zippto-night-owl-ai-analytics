@@ -3,7 +3,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from zippto import analytics, config, experiment, forecast, memo
+from zippto import analytics, config, db, experiment, forecast, memo
 from zippto.assistant import SUGGESTED, Assistant
 
 from .common import COLORS, DAY, NIGHT, chart, filtered, filters, load, money, need_rows, table
@@ -282,6 +282,15 @@ def ask():
     bot = assistant()
     st.caption(f"Numbers come from DuckDB queries. Retrieval: {bot.docs.backend}. "
                "Sidebar filters do not apply here: each answer shows its own SQL.")
+    official = {f"Q{i}. {db.question_text(path)}": db.question_text(path)
+                for i, path in enumerate(db.question_files(), 1)}
+
+    def use_official():
+        if st.session_state["official"]:
+            st.session_state["question"] = official[st.session_state["official"]]
+
+    st.selectbox("The 12 business questions", list(official), index=None, key="official",
+                 placeholder="Pick a question", on_change=use_official)
     for i, q in enumerate(SUGGESTED):
         if st.button(q, key=f"s{i}"):
             st.session_state["question"] = q
