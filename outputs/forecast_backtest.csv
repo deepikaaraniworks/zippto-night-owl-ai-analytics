@@ -1,0 +1,4 @@
+model,mae,mape_pct,used_for_forecast
+"Holt-Winters, level + weekday",15.417441011163467,3.136863561054079,True
+"Holt-Winters, damped trend",15.4923567893328,3.116245048602681,False
+Seasonal naive (repeat last week),19.357142857142858,3.9121208305246236,False

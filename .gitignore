@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.streamlit/secrets.toml
+docs/WALKTHROUGH.md
+docs/SUBMISSION.md
+docs/DEPLOYMENT.md
+HOW_TO_RUN.md

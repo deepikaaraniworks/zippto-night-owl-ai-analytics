@@ -1,0 +1,6 @@
+step,rows
+Raw order rows,340249
+After removing duplicates,336547
+After removing test orders,335647
+Sales rows (refund rows moved to their parent),325642
+Delivered orders (final analysis table),316981
