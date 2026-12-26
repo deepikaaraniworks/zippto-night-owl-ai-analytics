@@ -6,7 +6,6 @@ number that is not in the query result or retrieved definitions is discarded.
 """
 import os
 import re
-from functools import lru_cache
 
 import numpy as np
 import requests
@@ -108,8 +107,9 @@ class Retriever:
         try:
             if os.getenv("ZIPPTO_NO_EMBEDDINGS"):
                 raise ImportError("disabled")
-            import faiss
-            from sentence_transformers import SentenceTransformer
+            import importlib
+            faiss = importlib.import_module("faiss")
+            SentenceTransformer = importlib.import_module("sentence_transformers").SentenceTransformer
             self.model = SentenceTransformer("all-MiniLM-L6-v2")
             vectors = self.model.encode(texts, normalize_embeddings=True).astype("float32")
             self.index = faiss.IndexFlatIP(vectors.shape[1])
@@ -117,8 +117,8 @@ class Retriever:
             self.backend = "MiniLM + FAISS"
         except Exception:  # not installed, or model cannot be downloaded
             from sklearn.feature_extraction.text import TfidfVectorizer
-            self.model = TfidfVectorizer(stop_words="english", sublinear_tf=True)
-            self.matrix = self.model.fit_transform(texts)
+            self.vectorizer = TfidfVectorizer(stop_words="english", sublinear_tf=True)
+            self.matrix = self.vectorizer.fit_transform(texts)
             self.backend = "TF-IDF (fallback)"
 
     def search(self, query, k=3):
@@ -126,7 +126,8 @@ class Retriever:
             q = self.model.encode([query], normalize_embeddings=True).astype("float32")
             scores, ids = self.index.search(q, min(k, len(self.texts)))
             return [(int(i), float(s)) for i, s in zip(ids[0], scores[0])]
-        sims = (self.matrix @ self.model.transform([query]).T).toarray().ravel()
+        from sklearn.metrics.pairwise import cosine_similarity
+        sims = cosine_similarity(self.vectorizer.transform([query]), self.matrix).ravel()
         return [(int(i), float(sims[i])) for i in np.argsort(sims)[::-1][:k]]
 
 

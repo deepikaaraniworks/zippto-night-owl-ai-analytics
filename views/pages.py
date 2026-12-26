@@ -6,7 +6,7 @@ import streamlit as st
 from zippto import analytics, config, db, experiment, forecast, memo
 from zippto.assistant import SUGGESTED, Assistant
 
-from .common import COLORS, DAY, NIGHT, chart, filtered, filters, load, money, need_rows, table
+from .common import COLORS, NIGHT, chart, filtered, filters, load, money, need_rows, table
 
 BANDS = [b[0] for b in config.HOUR_BANDS]
 UE_FORMATS = {c: "%.2f" for c in ["gmv", "discount", "delivery_fee", "net_revenue", "rider_cost", "packaging",
@@ -33,7 +33,7 @@ def overview():
         band["color"] = band.cm_per_order.map(lambda v: "Loss" if v < 0 else "Profit")
         chart(px.bar(band, x="hour_band", y="cm_per_order", color="color", title="Margin per order by hour band (₹)",
                      category_orders={"hour_band": BANDS}, color_discrete_map={"Loss": "#b42318", "Profit": "#0f766e"},
-                     labels={"hour_band": "", "cm_per_order": "₹ per order"}, text_auto=".1f"))
+                     labels={"hour_band": "", "cm_per_order": "₹ per order"}).update_traces(texttemplate="%{y:.1f}"))
     with right:
         trend = o.groupby(["week", "daypart"]).size().rename("orders").reset_index()
         fig = px.line(trend, x="week", y="orders", color="daypart", facet_row="daypart", markers=True,
